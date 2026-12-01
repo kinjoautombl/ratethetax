@@ -120,6 +120,33 @@ async function recompute(env) {
   ]);
 }
 
+// 項目ごとのURL（/item/boei）。SNS のカード用に OGP を項目名と現在の評価に書き換えて返す
+const NAMES = new Map();
+for (const s of data.spend) { NAMES.set(s.id, [s.n, s.v]); for (const c of s.c) NAMES.set(s.id + "__" + c[0], [s.n + "：" + c[1], c[2]]); }
+for (const t of data.tax) NAMES.set(t.id, [t.n, t.v]);
+async function itemPage(req, env, id) {
+  const url = new URL(req.url);
+  const page = await env.ASSETS.fetch(new Request(new URL("/", url).toString()));
+  if (!NAMES.has(id)) return page;
+  const [name, v] = NAMES.get(id);
+  const row = await env.DB.prepare("SELECT g,b FROM tally WHERE item=?").bind(id).first();
+  const n = row ? row.g + row.b : 0;
+  const amount = v >= 10000 ? (v / 10000).toFixed(1) + "兆円" : v.toLocaleString() + "億円";
+  const title = `${name}（${amount}）はGood？Bad？｜RATETHETAX`;
+  const desc = n ? `いまの評価：Good ${Math.round(row.g / n * 100)}% / Bad ${100 - Math.round(row.g / n * 100)}%（${n}票）。あなたも評価しよう。` : `${data.fiscalYear}の国の予算のうち${amount}。あなたも評価しよう。`;
+  const set = (v) => ({ element(e) { e.setAttribute("content", v); } });
+  const res = new HTMLRewriter()
+    .on("title", { element(e) { e.setInnerContent(title); } })
+    .on('meta[property="og:title"]', set(title))
+    .on('meta[property="og:description"]', set(desc))
+    .on('meta[name="description"]', set(desc))
+    .on('meta[property="og:image"]', set(url.origin + "/og.png"))
+    .on('meta[property="og:url"]', set(url.origin + "/item/" + id))
+    .transform(page);
+  const h = new Headers(res.headers); h.set("cache-control", "public, max-age=60");
+  return new Response(res.body, { status: 200, headers: h });
+}
+
 export default {
   async fetch(req, env, ctx) {
     const { pathname } = new URL(req.url);
@@ -128,6 +155,8 @@ export default {
       if (pathname === "/api/tally" && req.method === "GET") return await tally(req, env, ctx);
       if (pathname === "/api/mine" && req.method === "GET") return await mine(req, env);
       if (pathname === "/api/vote" && req.method === "POST") return await vote(req, env);
+      const im = pathname.match(/^\/item\/([a-z_]{1,40})\/?$/);
+      if (im && req.method === "GET") return await itemPage(req, env, im[1]);
       return json({ error: "not_found" }, 404);
     } catch (e) {
       console.error(e);

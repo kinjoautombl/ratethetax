@@ -98,7 +98,7 @@ async function boot() {
   $("#stack").addEventListener("click", e => {
     const b = e.target.closest(".seg"); if (!b) return;
     if (mode !== "spend") setMode("spend");
-    open.add(b.dataset.id); history.replaceState(null, "", "#" + b.dataset.id); render();
+    open.add(b.dataset.id); history.replaceState(null, "", "/item/" + b.dataset.id); render();
     const r = document.getElementById("it-" + b.dataset.id);
     if (r) { r.scrollIntoView({ behavior: "smooth", block: "start" }); const rw = r.querySelector(".row"); rw.classList.add("flash"); setTimeout(() => rw.classList.remove("flash"), 1400); }
   });
@@ -107,7 +107,7 @@ async function boot() {
   document.querySelectorAll("[data-sort]").forEach(b => b.onclick = () => { sort = b.dataset.sort; document.querySelectorAll("[data-sort]").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
   $("#list").addEventListener("click", e => {
     const o = e.target.closest("[data-open]");
-    if (o) { const id = o.dataset.open; if (open.has(id)) open.delete(id); else { open.add(id); history.replaceState(null, "", "#" + id); } render(); return; }
+    if (o) { const id = o.dataset.open; if (open.has(id)) open.delete(id); else { open.add(id); history.replaceState(null, "", "/item/" + id); } render(); return; }
     const b = e.target.closest("button[data-v]"); if (!b) return;
     const id = b.dataset.id, want = +b.dataset.v, prev = mine[id] || 0, next = prev === want ? 0 : want;
     if (next) mine[id] = next; else delete mine[id];
@@ -115,11 +115,11 @@ async function boot() {
   });
 
   const shareText = "国の予算" + (D.spendTotal / 10000).toFixed(1) + "兆円の使い道、あなたはGood？Bad？ #RATETHETAX";
-  const here = location.origin + "/";
-  $("#shareX").href = "https://x.com/intent/post?text=" + encodeURIComponent(shareText) + "&url=" + encodeURIComponent(here);
-  $("#shareLine").href = "https://social-plugins.line.me/lineit/share?url=" + encodeURIComponent(here);
+  const here = () => location.origin + location.pathname;
+  const setShare = () => { $("#shareX").href = "https://x.com/intent/post?text=" + encodeURIComponent(shareText) + "&url=" + encodeURIComponent(here()); $("#shareLine").href = "https://social-plugins.line.me/lineit/share?url=" + encodeURIComponent(here()); };
+  setShare(); document.addEventListener("click", () => setTimeout(setShare, 0));
   // 項目ごとのURL（例 /#boei）
-  const fromHash = () => { const id = decodeURIComponent(location.hash.slice(1)); const top = D.spend.find(s => s.id === id) || D.tax.find(s => s.id === id); if (!top) return; if (D.tax.includes(top)) setMode("tax"); else { setMode("spend"); open.add(id); render(); } const r = document.getElementById("it-" + id); if (r) r.scrollIntoView({ block: "start" }); };
+  const fromHash = () => { const pm = location.pathname.match(/^\/item\/([a-z_]+)/); const id = pm ? pm[1] : decodeURIComponent(location.hash.slice(1)); const top = D.spend.find(s => s.id === id) || D.tax.find(s => s.id === id); if (!top) return; if (D.tax.includes(top)) setMode("tax"); else { setMode("spend"); open.add(id); render(); } const r = document.getElementById("it-" + id); if (r) r.scrollIntoView({ block: "start" }); };
   window.addEventListener("hashchange", fromHash);
   render(); fromHash();
   await Promise.all([loadTally(), loadMine()]);

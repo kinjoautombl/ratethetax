@@ -5,7 +5,7 @@
   "compatibility_date": "2025-11-01",
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/item/*"] },
   "d1_databases": [
-    { "binding": "DB", "database_name": "ratethetax", "database_id": "REPLACE_WITH_D1_ID" }
+    { "binding": "DB", "database_name": "ratethetax", "database_id": "17db2b66-cc11-4176-909c-66562146347c" }
   ],
   // 毎日 03:10 JST に集計を再計算し、期限切れのレート制限を掃除
   "triggers": { "crons": ["10 18 * * *"] },

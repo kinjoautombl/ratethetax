@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RATETHETAX｜税金の使い道を、あなたが評価する</title>
+<meta name="description" content="国の予算122.3兆円は何に使われている？ 使い道と税金の種類を、親指ボタンひとつで Good / Bad 評価。財務省の公表データをもとにしています。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RATETHETAX｜税金の使い道を、あなたが評価する">
+<meta property="og:description" content="国の予算122.3兆円の使い道を、親指ボタンひとつで評価。">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;600&display=swap">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="topbar"><p class="brand">RATETHETAX</p><div class="share-row"><a id="shareX" class="sh" rel="noopener" target="_blank">Xでシェア</a><a id="shareLine" class="sh" rel="noopener" target="_blank">LINEで送る</a></div></div>
+    <div class="lead">
+      <span class="big num" id="total">122.3兆円</span>
+      <span class="k"><span id="fy">令和8年度</span> 国の予算　<b id="perCap"></b></span>
+    </div>
+    <div class="stack" id="stack" role="list" aria-label="使い道の内訳"></div>
+    <div class="rev" id="rev" aria-label="財源の内訳"></div>
+  </div>
+</header>
+
+<main>
+  <section class="band secpad">
+    <div class="wrap">
+      <div class="tabs">
+        <div class="sc" role="group" aria-label="表示">
+          <button id="tabSpend" aria-pressed="true">使い道</button>
+          <button id="tabTax" aria-pressed="false">税金の種類</button>
+        </div>
+        <div class="sc" role="group" aria-label="並び順">
+          <button data-sort="amt" aria-pressed="true" aria-label="金額順">¥</button>
+          <button data-sort="good" aria-pressed="false" aria-label="Good率順"><svg viewBox="0 0 24 24"><use href="#up"/></svg></button>
+          <button data-sort="bad" aria-pressed="false" aria-label="Bad率順"><svg viewBox="0 0 24 24"><use href="#dn"/></svg></button>
+        </div>
+      </div>
+      <div class="list" id="list"><noscript><p class="noscript">このサイトは JavaScript を使います。</p></noscript></div>
+      <p class="status" id="status" role="status"></p>
+    </div>
+  </section>
+
+  <section class="band sec">
+    <div class="wrap live">
+      <div>
+        <h2>今年度の税収</h2>
+        <p class="num bignum"><span id="progTotal" class="pt"></span></p>
+        <p class="legend m"><span id="progAsOf"></span><span>前年同期比 <b id="progYoy"></b></span></p>
+      </div>
+      <div>
+        <div id="prog"></div>
+        <div class="legend"><span><i class="lg-ink"></i>今年度</span><span><i class="lg-bad"></i>前年同期</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band sec">
+  <div class="wrap">
+    <p>反映済み：<span id="reflected"></span>。財務省の発表から1日以内の反映を目標にしています。</p>
+    <p>出典：<span id="sources"></span>。1人あたりは人口約1億2,300万人で概算。評価は利用者の意見の集計です。</p>
+    <p><b>非公式サイトです。政府・政党・団体とは関係ありません。</b>評価は利用者の意見の集計で、世論調査ではありません。</p>
+    <p>二重投票を防ぐため、匿名のIDを Cookie に保存します。氏名・メールなどの個人情報は集めません。アクセス元IPは日ごとに変わる方式で暗号学的に変換し、元のIPは保存しません。</p>
+  </div>
+</footer>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="up" viewBox="0 0 24 24"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></symbol>
+  <symbol id="dn" viewBox="0 0 24 24"><path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="M8.6 5.4 10 4l8 8-8 8-1.4-1.4L15.2 12z"/></symbol>
+</svg>
+</body>
+</html>

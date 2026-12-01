@@ -1,0 +1,18 @@
+name: 財務省の新しい公表をチェック
+on:
+  schedule:
+    - cron: "0 0,3,6,9 * * *"   # 毎日 9時・12時・15時・18時（日本時間）
+  workflow_dispatch:
+permissions:
+  issues: write
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/check-mof.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

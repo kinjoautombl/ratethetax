@@ -122,8 +122,8 @@ async function recompute(env) {
 
 // 項目ごとのURL（/item/boei）。SNS のカード用に OGP を項目名と現在の評価に書き換えて返す
 const NAMES = new Map();
-for (const s of data.spend) { NAMES.set(s.id, [s.n, s.v]); for (const c of s.c) NAMES.set(s.id + "__" + c[0], [s.n + "：" + c[1], c[2]]); }
-for (const t of data.tax) NAMES.set(t.id, [t.n, t.v]);
+for (const s of data.spend) { NAMES.set(s.id, [s.p, s.v]); for (const c of s.c) NAMES.set(s.id + "__" + c[0], [c[3], c[2]]); }
+for (const t of data.tax) NAMES.set(t.id, [t.p, t.v]);
 async function itemPage(req, env, id) {
   const url = new URL(req.url);
   const page = await env.ASSETS.fetch(new Request(new URL("/", url).toString()));

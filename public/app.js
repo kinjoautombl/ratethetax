@@ -22,11 +22,11 @@ function row(s, base, max, expandable, hint) {
   const meter = sc.n
     ? `<div class="bar"><i data-w="${gp}"></i><i data-w="${100 - gp}"></i></div><div class="lbl"><span class="g">${gp}%</span><span>${sc.n}票</span><span class="b">${100 - gp}%</span></div>`
     : `<div class="bar"></div><div class="lbl"><span>0票</span></div>`;
-  const n = esc(s.n);
+  const n = esc(s.p || s.n);
   return `<div class="row">
     <button class="name${expandable ? " x" : ""}" ${expandable ? `data-open="${esc(s.id)}" aria-expanded="${open.has(s.id)}"` : 'tabindex="-1"'}>
       ${expandable ? `<span class="chev">${ic("chev")}</span>` : `<span class="dot"></span>`}
-      <span class="flex1"><span class="h3">${n}</span><span class="amt"><b>${cho(s.v)}</b><span>${(s.v / base * 100).toFixed(1)}%</span><span>1人 ${per(s.v)}</span></span><span class="share"><i data-w="${(s.v / max * 100).toFixed(1)}"></i></span></span>
+      <span class="flex1"><span class="h3">${n}</span>${s.d ? `<span class="desc">${esc(s.d)}</span>` : ""}${s.n && s.n !== s.p ? `<span class="off">${esc(s.n)}</span>` : ""}<span class="amt"><b>${cho(s.v)}</b><span>${(s.v / base * 100).toFixed(1)}%</span><span>1人 ${per(s.v)}</span></span><span class="share"><i data-w="${(s.v / max * 100).toFixed(1)}"></i></span></span>
     </button>
     <div class="meter">${meter}</div>
     <div class="vote${hint ? " hint" : ""}" role="group" aria-label="${n}を評価"><button class="g" data-id="${esc(s.id)}" data-v="1" aria-pressed="${v === 1}" aria-label="Good">${ic("up")}</button><button class="b" data-id="${esc(s.id)}" data-v="-1" aria-pressed="${v === -1}" aria-label="Bad">${ic("dn")}</button></div>
@@ -37,7 +37,7 @@ function render() {
   const max = Math.max(...top.map(x => x.v)), hint = !Object.keys(mine).length;
   const L = $("#list");
   L.innerHTML = srt(top).map((s, i) => {
-    const subs = (s.c || []).map(c => ({ id: s.id + "__" + c[0], n: c[1], v: c[2] }));
+    const subs = (s.c || []).map(c => ({ id: s.id + "__" + c[0], n: c[1], v: c[2], p: c[3], d: c[4] }));
     const ex = subs.length > 0, op = ex && open.has(s.id);
     return `<div class="item${op ? " open" : ""}" id="it-${esc(s.id)}">${row(s, base, max, ex, hint && i === 0)}${op ? `<div class="sub">${srt(subs).map(c => row(c, base, s.v, false, false)).join("")}</div>` : ""}</div>`;
   }).join("");
@@ -82,7 +82,7 @@ async function boot() {
   $("#total").textContent = (D.spendTotal / 10000).toFixed(1) + "兆円";
   $("#fy").textContent = D.fiscalYear;
   $("#perCap").textContent = "1人あたり 約" + Math.round(D.spendTotal * 1e8 / POP / 1e4) + "万円";
-  $("#stack").innerHTML = D.spend.map(s => { const p = s.v / D.spendTotal, nm = esc(s.n), short = esc(s.n.replace(/（.*/, "")); return `<button class="seg" role="listitem" data-id="${esc(s.id)}" data-flex="${s.v}" title="${nm} ${cho(s.v)}" aria-label="${nm} ${cho(s.v)}">${p > .06 ? `<span>${short}</span>${(p * 100).toFixed(0)}%` : ""}</button>`; }).join("");
+  $("#stack").innerHTML = D.spend.map(s => { const p = s.v / D.spendTotal, nm = esc(s.p), short = esc(s.p.replace(/（.*/, "")); return `<button class="seg" role="listitem" data-id="${esc(s.id)}" data-flex="${s.v}" title="${nm} ${cho(s.v)}" aria-label="${nm} ${cho(s.v)}">${p > .06 ? `<span>${short}</span>${(p * 100).toFixed(0)}%` : ""}</button>`; }).join("");
   const rc = ["r-ink", "r-bad", "r-soft"];
   $("#rev").innerHTML = D.revenue.map((r, i) => `<div class="${rc[i] || "r-soft"}" data-flex="${+r[1]}" title="財源：${esc(r[0])} ${+r[1]}%">${i ? "" : "財源："}${esc(r[0])} ${+r[1]}%</div>`).join("");
   const P = D.progress, tot = P.rows[0];

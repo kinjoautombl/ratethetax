@@ -43,6 +43,42 @@ function render() {
   }).join("");
   applyStyles(L);
   $("#status").textContent = voters ? voters.toLocaleString() + "人が評価" : "";
+  renderMine();
+}
+
+// ---- 自分の評価をシェア ----
+// 全項目の投票を data.json の順に 0/1(Good)/2(Bad) で並べ、5項目ずつ1バイトに詰めて base64url にする（src/worker.js の decodeVotes と対）
+function allIds() { const a = []; for (const s of D.spend) { a.push(s.id); for (const c of s.c) a.push(s.id + "__" + c[0]); } for (const t of D.tax) a.push(t.id); return a; }
+function encodeVotes() {
+  const ids = allIds(), bytes = new Uint8Array(Math.ceil(ids.length / 5));
+  ids.forEach((id, i) => { const v = mine[id]; if (v) bytes[Math.floor(i / 5)] += (v === 1 ? 1 : 2) * 3 ** (i % 5); });
+  let n = bytes.length; while (n > 1 && !bytes[n - 1]) n--;
+  return "1" + btoa(String.fromCharCode(...bytes.subarray(0, n))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function myCounts() { let g = 0, b = 0; for (const v of Object.values(mine)) { if (v === 1) g++; else if (v === -1) b++; } return { g, b }; }
+function renderMine() {
+  const { g, b } = myCounts(), bar = $("#mybar");
+  bar.hidden = !(g + b);
+  $("#myG").textContent = g; $("#myB").textContent = b;
+}
+function openShare() {
+  const { g, b } = myCounts(); if (!(g + b)) return;
+  const code = encodeVotes(), url = location.origin + "/r/" + code, img = "/r/" + code + ".png";
+  const text = `税金の使い道を評価しました。Good ${g}件・Bad ${b}件\nあなたはどう思う？ #RATETHETAX`;
+  $("#shareImg").src = img; $("#shareImgLink").href = img; $("#mySave").href = img;
+  $("#myX").href = "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url);
+  $("#myLine").href = "https://social-plugins.line.me/lineit/share?url=" + encodeURIComponent(url);
+  $("#myCopy").textContent = "リンクをコピー";
+  $("#myCopy").onclick = async () => { try { await navigator.clipboard.writeText(url); $("#myCopy").textContent = "コピーしました"; } catch { prompt("このリンクをコピーしてください", url); } };
+  // スマホなどでは画像ファイルごと他のアプリ（Instagram など）へ送れる
+  const f = $("#myFile"); f.hidden = true;
+  if (navigator.canShare) fetch(img).then(r => r.blob()).then(bl => {
+    const file = new File([bl], "ratethetax.png", { type: "image/png" });
+    if (!navigator.canShare({ files: [file] })) return;
+    f.hidden = false;
+    f.onclick = () => navigator.share({ files: [file], text, url }).catch(() => {});
+  }).catch(() => {});
+  $("#shareDlg").showModal();
 }
 function setMode(m) { mode = m; $("#tabSpend").setAttribute("aria-pressed", m === "spend"); $("#tabTax").setAttribute("aria-pressed", m === "tax"); render(); }
 
@@ -102,6 +138,16 @@ async function boot() {
     const r = document.getElementById("it-" + b.dataset.id);
     if (r) { r.scrollIntoView({ behavior: "smooth", block: "start" }); const rw = r.querySelector(".row"); rw.classList.add("flash"); setTimeout(() => rw.classList.remove("flash"), 1400); }
   });
+  $("#openShare").onclick = openShare;
+  $("#closeShare").onclick = () => $("#shareDlg").close();
+  $("#shareDlg").addEventListener("click", e => { if (e.target === $("#shareDlg")) $("#shareDlg").close(); });
+  // シェアされた評価（/r/<code>）から来た人には、その画像と「あなたも評価しよう」を見せる
+  const rm = location.pathname.match(/^\/r\/([A-Za-z0-9_-]{2,41})$/);
+  if (rm) {
+    const box = document.createElement("section"); box.className = "band shared";
+    box.innerHTML = `<div class="wrap shared-in"><img src="/r/${esc(rm[1])}.png" alt="シェアされた評価" width="1200" height="630"><div><p class="shared-k">シェアされた評価</p><p class="shared-t">あなたはどう思う？<br>Good / Bad を押すだけ。</p><a class="btn x-btn" href="#list">評価をはじめる</a></div></div>`;
+    document.querySelector("main").prepend(box);
+  }
   $("#tabSpend").onclick = () => setMode("spend");
   $("#tabTax").onclick = () => setMode("tax");
   document.querySelectorAll("[data-sort]").forEach(b => b.onclick = () => { sort = b.dataset.sort; document.querySelectorAll("[data-sort]").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); });
@@ -115,7 +161,7 @@ async function boot() {
   });
 
   const shareText = "国の予算" + (D.spendTotal / 10000).toFixed(1) + "兆円の使い道、あなたはGood？Bad？ #RATETHETAX";
-  const here = () => location.origin + location.pathname;
+  const here = () => location.origin + (location.pathname.startsWith("/r/") ? "/" : location.pathname);
   const setShare = () => { $("#shareX").href = "https://x.com/intent/post?text=" + encodeURIComponent(shareText) + "&url=" + encodeURIComponent(here()); $("#shareLine").href = "https://social-plugins.line.me/lineit/share?url=" + encodeURIComponent(here()); };
   setShare(); document.addEventListener("click", () => setTimeout(setShare, 0));
   // 項目ごとのURL（例 /#boei）

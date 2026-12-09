@@ -98,3 +98,39 @@ footer a{color:inherit}
 .name .desc{display:block;font-size:14px;color:var(--ink);opacity:.8;margin-top:2px;line-height:1.5}
 .name .off{display:block;font-size:12px;color:var(--soft);margin-top:2px}
 .sub .name .desc{font-size:13px}
+
+/* わたしの評価をシェア */
+.mybar{position:fixed;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none;z-index:5}
+.mybar[hidden]{display:none}
+.mybtn{pointer-events:auto;display:inline-flex;align-items:center;gap:12px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:inherit;font-weight:700;padding:10px 20px 10px 14px;min-height:52px;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.25);animation:rise .25s ease-out}
+.mybtn:hover{transform:translateY(-1px)}
+.mybtn:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+.mybtn .cnt{display:inline-flex;align-items:center;gap:4px;background:var(--good);color:#fff;border-radius:999px;padding:4px 10px 4px 8px;font-size:15px}
+.mybtn .cnt.b{background:var(--bad)}
+.mybtn svg{width:16px;height:16px;fill:currentColor}
+.mybtn .lbl{font-size:15px;white-space:nowrap}
+@keyframes rise{from{transform:translateY(20px);opacity:0}}
+main{padding-bottom:72px}
+dialog{border:0;border-radius:16px;padding:0;background:var(--bg);color:var(--ink);width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(10,14,18,.6)}
+.dlg{padding:16px 18px 18px}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.dlg-h .x{border:0;background:none;color:var(--ink);font-size:28px;line-height:1;width:44px;height:44px;cursor:pointer;border-radius:10px}
+.dlg-h .x:hover{background:var(--panel)}
+.shot{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.shot img,.shared img{display:block;width:100%;height:auto}
+.dlg-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:14px}
+.btn{display:inline-flex;justify-content:center;align-items:center;min-height:48px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.btn[hidden]{display:none}
+.btn:hover{background:var(--panel)}
+.x-btn{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.x-btn:hover{background:var(--ink);opacity:.88}
+.line-btn{background:#06c755;color:#fff;border-color:#06c755}
+.line-btn:hover{background:#06c755;opacity:.88}
+.shared{background:var(--panel);padding-top:20px;padding-bottom:20px}
+.shared-in{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px 28px;align-items:center}
+.shared img{border-radius:10px;border:1px solid var(--line)}
+.shared-k{margin:0;font-size:13px;color:var(--soft);font-weight:600}
+.shared-t{margin:4px 0 14px;font-family:"Zen Kaku Gothic New",sans-serif;font-size:22px;font-weight:900;line-height:1.4}
+@media(max-width:760px){.shared-in{grid-template-columns:minmax(0,1fr)}.mybtn .lbl{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.mybtn{animation:none}}

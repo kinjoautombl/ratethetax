@@ -14,6 +14,22 @@
 | `GET /api/mine` | 自分の投票（Cookie の匿名ID） |
 | `POST /api/vote` | `{id, v}`（v は 1 / -1 / 0=取り消し） |
 
+## 投票結果のシェア
+
+| URL | 内容 |
+|---|---|
+| `GET /r/<code>` | シェアされた評価のページ（OGP をその人の評価に書き換え） |
+| `GET /r/<code>.png` | 評価をまとめた 1200×630 の画像（X などのカード画像） |
+
+`<code>` は全項目の投票を data.json の順に並べて詰めたもの（`public/app.js` の `encodeVotes` / `src/worker.js` の `decodeVotes`）。
+画像は WASM などを使わず、あらかじめ作った文字ビットマップ（`src/glyphs.bin`）を並べて PNG にしている（`src/card.js`）。
+**data.json の項目名を変えたら、文字ビットマップを作り直す**（新しい漢字が空白になるため）：
+
+```sh
+# Zen Kaku Gothic New の Bold / Black の TTF（Google Fonts）と Playwright が必要
+node scripts/build-glyphs.mjs ZenKakuGothicNew-Bold.ttf ZenKakuGothicNew-Black.ttf
+```
+
 ## セキュリティ対策
 
 - 投票できる項目IDは `data.json` にあるものだけ、値は +1 / -1 / 0 だけ。本文は256バイトまで

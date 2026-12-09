@@ -1,4 +1,5 @@
 import data from "../public/data.json";
+import { renderCard } from "./card.js";
 
 // 投票できる項目IDの許可リスト（data.json から生成）。これ以外は受け付けない
 const ITEMS = new Set();
@@ -147,6 +148,58 @@ async function itemPage(req, env, id) {
   return new Response(res.body, { status: 200, headers: h });
 }
 
+// ---- 投票結果のシェア（/r/<code> と /r/<code>.png） ----
+// code は "1" + 全項目の投票（0=なし 1=Good 2=Bad）を5項目ずつ1バイトに詰めた base64url。
+// 項目の並びは data.json の順（public/app.js の encodeVotes と同じ）。
+const ORDER = [];
+for (const s of data.spend) { ORDER.push({ id: s.id, name: s.p.replace(/（.*/, ""), v: s.v }); for (const c of s.c) ORDER.push({ id: s.id + "__" + c[0], name: c[3], parent: s.p.replace(/（.*/, ""), v: c[2] }); }
+for (const t of data.tax) ORDER.push({ id: t.id, name: t.p, v: t.v });
+const CODE_RE = /^1[A-Za-z0-9_-]{1,40}$/;
+function decodeVotes(code) {
+  if (!CODE_RE.test(code)) return null;
+  let bin;
+  try { bin = atob(code.slice(1).replace(/-/g, "+").replace(/_/g, "/")); } catch { return null; }
+  const out = [];
+  for (let i = 0; i < ORDER.length; i++) {
+    const byte = bin.charCodeAt(Math.floor(i / 5)) || 0;
+    const t = Math.floor(byte / 3 ** (i % 5)) % 3;
+    if (t) out.push({ ...ORDER[i], vote: t === 1 ? 1 : -1 });
+  }
+  return out;
+}
+async function resultImage(req, env, ctx, code) {
+  const items = decodeVotes(code);
+  if (!items) return json({ error: "not_found" }, 404);
+  const cache = caches.default, ck = new Request(new URL("/r/" + code + ".png", req.url).toString());
+  const hitc = await cache.match(ck);
+  if (hitc) return hitc;
+  const png = await renderCard({ items, fiscalYear: data.fiscalYear, total: data.spendTotal, host: new URL(req.url).host });
+  const res = new Response(png, { headers: { "content-type": "image/png", "cache-control": "public, max-age=86400" } });
+  ctx.waitUntil(cache.put(ck, res.clone()));
+  return res;
+}
+async function resultPage(req, env, code) {
+  const url = new URL(req.url);
+  const page = await env.ASSETS.fetch(new Request(new URL("/", url).toString()));
+  const items = decodeVotes(code);
+  if (!items) return page;
+  const g = items.filter(i => i.vote === 1).sort((a, b) => b.v - a.v), b = items.filter(i => i.vote === -1).sort((a, b) => b.v - a.v);
+  const names = l => l.slice(0, 3).map(i => i.name).join("・") + (l.length > 3 ? "など" : "");
+  const title = `税金の使い道、わたしの評価：Good ${g.length}件・Bad ${b.length}件｜RATETHETAX`;
+  const desc = [g.length ? "Good：" + names(g) : "", b.length ? "Bad：" + names(b) : ""].filter(Boolean).join("　") + "。あなたも評価しよう。";
+  const set = (v) => ({ element(e) { e.setAttribute("content", v); } });
+  const res = new HTMLRewriter()
+    .on("title", { element(e) { e.setInnerContent(title); } })
+    .on('meta[property="og:title"]', set(title))
+    .on('meta[property="og:description"]', set(desc))
+    .on('meta[name="description"]', set(desc))
+    .on('meta[property="og:image"]', set(url.origin + "/r/" + code + ".png"))
+    .on('meta[property="og:url"]', set(url.origin + "/r/" + code))
+    .transform(page);
+  const h = new Headers(res.headers); h.set("cache-control", "public, max-age=300");
+  return new Response(res.body, { status: 200, headers: h });
+}
+
 export default {
   async fetch(req, env, ctx) {
     const { pathname } = new URL(req.url);
@@ -157,6 +210,8 @@ export default {
       if (pathname === "/api/vote" && req.method === "POST") return await vote(req, env);
       const im = pathname.match(/^\/item\/([a-z_]{1,40})\/?$/);
       if (im && req.method === "GET") return await itemPage(req, env, im[1]);
+      const rm = pathname.match(/^\/r\/([A-Za-z0-9_-]{2,41})(\.png)?$/);
+      if (rm && req.method === "GET") return rm[2] ? await resultImage(req, env, ctx, rm[1]) : await resultPage(req, env, rm[1]);
       return json({ error: "not_found" }, 404);
     } catch (e) {
       console.error(e);

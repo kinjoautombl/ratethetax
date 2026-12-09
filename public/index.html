@@ -65,6 +65,23 @@
   </section>
 </main>
 
+<div class="mybar" id="mybar" hidden>
+  <button id="openShare" class="mybtn"><span class="cnt"><svg viewBox="0 0 24 24"><use href="#up"/></svg><b id="myG">0</b></span><span class="cnt b"><svg viewBox="0 0 24 24"><use href="#dn"/></svg><b id="myB">0</b></span><span class="lbl">わたしの評価をシェア</span></button>
+</div>
+<dialog id="shareDlg" aria-labelledby="shareTitle">
+  <div class="dlg">
+    <div class="dlg-h"><h2 id="shareTitle">わたしの評価</h2><button class="x" id="closeShare" aria-label="閉じる">×</button></div>
+    <a id="shareImgLink" class="shot" target="_blank" rel="noopener"><img id="shareImg" alt="あなたの評価をまとめた画像" width="1200" height="630"></a>
+    <div class="dlg-btns">
+      <a id="myX" class="btn x-btn" target="_blank" rel="noopener">Xに投稿</a>
+      <a id="myLine" class="btn line-btn" target="_blank" rel="noopener">LINEで送る</a>
+      <button id="myFile" class="btn" hidden>画像を送る</button>
+      <a id="mySave" class="btn" download="ratethetax.png">画像を保存</a>
+      <button id="myCopy" class="btn">リンクをコピー</button>
+    </div>
+  </div>
+</dialog>
+
 <footer class="band sec">
   <div class="wrap">
     <p>反映済み：<span id="reflected"></span>。財務省の発表から1日以内の反映を目標にしています。</p>

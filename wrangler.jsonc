@@ -3,7 +3,7 @@
   "name": "ratethetax",
   "main": "src/worker.js",
   "compatibility_date": "2025-11-01",
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/item/*"] },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/item/*", "/r/*"] },
   "d1_databases": [
     { "binding": "DB", "database_name": "ratethetax", "database_id": "17db2b66-cc11-4176-909c-66562146347c" }
   ],
